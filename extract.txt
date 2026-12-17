@@ -1,1 +1,11 @@
-Extraction steps will be written here when the chart opens.
+Extraction steps (GA6 "The chart without a CSV", bar chart, assignment 4739dc93d7496e2c800c77db)
+1. Open the "Open your chart" link from the GA6 page (do not publish that link: it contains a signature).
+2. Fetch the chart page HTML. Its inline <script type="module"> starts with: const {type,points}={...};
+3. Parse that JSON object. Each point has: label (D01..D12), bucket (bar height = round(value/5000)), image (data:image/png base64 tooltip showing the exact revenue in digits).
+4. Render each point's PNG enlarged (image-rendering:pixelated) and read the digits; these are the exact whole-dollar values, not axis estimates.
+5. Sanity check: round(value/5000) must equal bucket for every date (all 12 matched).
+6. Write report.json as {"assignment":"<ID from page>","values":{"D01":...,"D12":...}}.
+JS used in the browser console on the chart page:
+const t=document.querySelector('script[type=module]').textContent;
+const pts=JSON.parse(t.match(/const \{type,points\}=(\{.*?\});\n/s)[1]).points;
+pts.forEach(p=>{const i=new Image();i.src=p.image;i.style.cssText='width:384px;image-rendering:pixelated';document.body.append(p.label,i)});
